@@ -1,0 +1,57 @@
+# Logs & OS
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.DS_Store
+Thumbs.db
+
+# Secrets & local env (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+mcp_config.json
+*.bak
+
+# Node / Electron build outputs (exe is uploaded via GitHub Releases)
+node_modules/
+dist/
+dist-ssr/
+release/
+*.local
+
+# Python & AI local runtime
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.local-runtime/
+
+# Heavy generated media & test artifacts
+.render-check/
+acceptance/
+playwright-report/
+test-results/
+test-results-studio/
+episodes/*/output/
+episodes/*/videos/
+episodes/*/audio/
+episodes/*/*.mp4
+episodes/*/*.wav
+assets/voices/*.wav
+assets/voices/*.mp3
+
+# Editor directories
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

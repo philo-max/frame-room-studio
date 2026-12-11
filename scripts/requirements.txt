@@ -1,0 +1,5 @@
+# 自动化制片脚本最小依赖
+# 推荐在独立 venv 中使用 uv pip install -r scripts/requirements.txt
+requests>=2.32.0
+python-dotenv>=1.0.1
+edge-tts>=7.0.0

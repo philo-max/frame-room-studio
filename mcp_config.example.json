@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "comfyui": {
+      "type": "stdio",
+      "command": "npx.cmd",
+      "args": [
+        "-y",
+        "comfyui-mcp"
+      ],
+      "env": {
+        "COMFYUI_URL": "http://127.0.0.1:8188"
+      }
+    },
+    "minimax": {
+      "type": "stdio",
+      "command": "npx.cmd",
+      "args": [
+        "-y",
+        "minimax-mcp-js"
+      ],
+      "env": {
+        "MINIMAX_API_KEY": "",
+        "MINIMAX_API_HOST": "https://api.minimaxi.com",
+        "MINIMAX_MCP_BASE_PATH": "./episodes",
+        "MINIMAX_API_RESOURCE_MODE": "local"
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "episode_id": "ep01",
+  "title": "末班地铁的倒影（3 镜冒烟样例）",
+  "aspect_ratio": "16:9",
+  "bgm_path": "",
+  "shots": [
+    {
+      "id": "shot_01",
+      "speaker": "linxi",
+      "dialogue": "凌晨十二点四十分，末班地铁只剩我一个人。",
+      "camera": "zoom_in",
+      "motion_backend": "kenburns",
+      "seed": 202601,
+      "image_prompt": "16:9 Japanese cel-shaded anime film still, empty late-night subway car under cool cyan lights, young woman with jet-black bob hair in charcoal trench coat and cream turtleneck sitting alone looking at smartphone, dark reflective window",
+      "video_prompt": "Slow cinematic push-in inside the quiet late-night subway car, subtle fluorescent light flicker, woman glances slightly down at glowing smartphone",
+      "image_path": "images/shot_01.jpg",
+      "video_path": "",
+      "audio_path": "audio/shot_01.wav",
+      "duration": 5.766,
+      "edge_voice": "zh-CN-XiaoxiaoNeural",
+      "edge_rate": "-8%",
+      "edge_pitch": "-3Hz",
+      "audio_duration": 5.016
+    },
+    {
+      "id": "shot_02",
+      "speaker": "linxi",
+      "dialogue": "我屏住呼吸抬眼看玻璃——我身后的空位上，坐着一个和我穿着同款风衣的人。",
+      "camera": "pan_right",
+      "motion_backend": "comfyui",
+      "seed": 202602,
+      "image_prompt": "16:9 Japanese cel-shaded anime close-up, shocked young woman looking sideways at dark subway window glass, eerie second figure in identical charcoal trench coat sitting with bowed head in the window reflection",
+      "video_prompt": "Subtle trembling breath, slow pan toward the dark glass window reflection where the shadowy doppelganger sits motionless",
+      "image_path": "images/shot_02.jpg",
+      "video_path": "",
+      "audio_path": "audio/shot_02.wav",
+      "duration": 8.742,
+      "edge_voice": "zh-CN-XiaoxiaoNeural",
+      "edge_rate": "-9%",
+      "edge_pitch": "-4Hz",
+      "audio_duration": 7.992
+    },
+    {
+      "id": "shot_03",
+      "speaker": "linxi",
+      "dialogue": "下一秒，手机又亮了：下一站，换我下车了。",
+      "camera": "zoom_in",
+      "motion_backend": "veo",
+      "seed": 202603,
+      "image_prompt": "16:9 Japanese cel-shaded anime extreme close-up split composition at dark subway window, horrified woman on left lit by smartphone glow, calm smiling reflection pressing palm against the inside of glass on right",
+      "video_prompt": "Slow eerie close-up, cold phone screen glow flickers across her frightened eyes while her smiling reflection slowly presses its palm against the dark subway glass",
+      "image_path": "images/shot_03.jpg",
+      "video_path": "",
+      "audio_path": "audio/shot_03.wav",
+      "duration": 5.934,
+      "edge_voice": "zh-CN-XiaoxiaoNeural",
+      "edge_rate": "-12%",
+      "edge_pitch": "-5Hz",
+      "audio_duration": 5.184
+    }
+  ]
+}

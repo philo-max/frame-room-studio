@@ -1,0 +1,129 @@
+{
+  "_meta": {
+    "name": "Wan 2.2 Image-to-Video 480P -> 1080P Upscale (RTX 5060 8GB GGUF Q4)",
+    "description": "面向 RTX 5060 8GB 显存的图生视频 API 工作流模板：先以 832x480 (16fps, 4k+1 帧) 生成动态镜头，再经 2x 轻量超分并缩放输出 1080P MP4。使用前需在 ComfyUI 安装 ComfyUI-GGUF 与 ComfyUI-VideoHelperSuite。",
+    "vram_profile": "rtx5060_8gb_lowvram",
+    "launch_flags": "--lowvram --preview-method none --reserve-vram 0.8",
+    "generation_resolution": [832, 480],
+    "target_resolution": [1920, 1080],
+    "fps": 16,
+    "max_frames_8gb": 65,
+    "node_map": {
+      "load_image": "10",
+      "positive_prompt": "12",
+      "negative_prompt": "13",
+      "i2v_conditioning": "14",
+      "sampler": "15",
+      "save_video": "18"
+    }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{INPUT_IMAGE}}"
+    }
+  },
+  "11": {
+    "class_type": "UnetLoaderGGUF",
+    "inputs": {
+      "unet_name": "wan2.2_i2v_5b_Q4_K_M.gguf"
+    }
+  },
+  "12": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "{{POSITIVE_PROMPT}}",
+      "clip": ["20", 0]
+    }
+  },
+  "13": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "static image, morphing face, distorted hands, watermark, text, blurry, low quality",
+      "clip": ["20", 0]
+    }
+  },
+  "14": {
+    "class_type": "WanImageToVideo",
+    "inputs": {
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "batch_size": 1,
+      "positive": ["12", 0],
+      "negative": ["13", 0],
+      "vae": ["21", 0],
+      "start_image": ["10", 0]
+    }
+  },
+  "15": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 20261212,
+      "steps": 20,
+      "cfg": 5.0,
+      "sampler_name": "uni_pc",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": ["11", 0],
+      "positive": ["14", 0],
+      "negative": ["14", 1],
+      "latent_image": ["14", 2]
+    }
+  },
+  "16": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["15", 0],
+      "vae": ["21", 0]
+    }
+  },
+  "17": {
+    "class_type": "ImageUpscaleWithModel",
+    "inputs": {
+      "upscale_model": ["22", 0],
+      "image": ["16", 0]
+    }
+  },
+  "18": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "frame_rate": 16,
+      "loop_count": 0,
+      "filename_prefix": "{{OUTPUT_PREFIX}}",
+      "format": "video/h264-mp4",
+      "crf": 19,
+      "save_output": true,
+      "images": ["19", 0]
+    }
+  },
+  "19": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "upscale_method": "lanczos",
+      "width": 1920,
+      "height": 1080,
+      "crop": "center",
+      "image": ["17", 0]
+    }
+  },
+  "20": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan"
+    }
+  },
+  "21": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "wan_2.1_vae.safetensors"
+    }
+  },
+  "22": {
+    "class_type": "UpscaleModelLoader",
+    "inputs": {
+      "model_name": "RealESRGAN_x2plus.pth"
+    }
+  }
+}
