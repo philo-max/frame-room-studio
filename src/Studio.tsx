@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import App from './App';
-import { newEpisode, newSeries, studioStore, type EpisodeBoard, type Series, type StudioData } from './studioDb';
+import { newEpisode, newSeries, StudioConflictError, studioStore, type EpisodeBoard, type Series, type StudioData } from './studioDb';
 import './studio.css';
 
 function ProjectCover({ series }: { series: Series }) {
@@ -24,7 +24,9 @@ const projectHref = (series: Series) => `#${series.id}/${series.episodes[0]?.id 
 export default function Studio() {
   const [data, setData] = useState<StudioData | null>(null);
   const dataRef = useRef<StudioData | null>(null);
+  const revisionRef = useRef<number>(0);
   const [status, setStatus] = useState('正在读取');
+  const [conflict, setConflict] = useState(false);
   const [route, setRoute] = useState(locationParts);
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
@@ -42,7 +44,9 @@ export default function Studio() {
     studioStore.load().then(workspace => {
       if (!present) return;
       dataRef.current = workspace;
+      revisionRef.current = workspace.revision ?? 0;
       setData(workspace);
+      setConflict(false);
       setStatus('已保存');
     }, () => { if (present) setStatus('读取失败'); });
     const syncRoute = () => {
@@ -56,6 +60,16 @@ export default function Studio() {
 
   useEffect(() => { if (adding) nameInput.current?.focus(); }, [adding]);
   useEffect(() => { if (addingEpisode) episodeInput.current?.focus(); }, [addingEpisode]);
+  useEffect(() => {
+    const dirty = status === '保存中…' || status === '保存失败' || conflict;
+    if (!dirty) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [status, conflict]);
 
   function commit(next: StudioData) {
     dataRef.current = next;
@@ -63,10 +77,33 @@ export default function Studio() {
     setStatus('保存中…');
     saveQueue.current = saveQueue.current.then(async () => {
       try {
-        await studioStore.save(next);
+        const saved = await studioStore.save(next, revisionRef.current);
+        revisionRef.current = saved.revision ?? revisionRef.current + 1;
+        setConflict(false);
         if (dataRef.current === next) setStatus('已保存');
-      } catch {
+      } catch (error) {
+        if (error instanceof StudioConflictError) {
+          setConflict(true);
+          setStatus('保存冲突');
+          return;
+        }
         if (dataRef.current === next) setStatus('保存失败');
+      }
+    });
+  }
+
+  function reloadLatest() {
+    setStatus('正在读取');
+    saveQueue.current = saveQueue.current.then(async () => {
+      try {
+        const latest = await studioStore.load();
+        dataRef.current = latest;
+        revisionRef.current = latest.revision ?? 0;
+        setData(latest);
+        setConflict(false);
+        setStatus('已保存');
+      } catch {
+        setStatus('读取失败');
       }
     });
   }
@@ -114,6 +151,7 @@ export default function Studio() {
       <div className="studio-breadcrumb"><span>{series.name}</span><span aria-hidden="true">/</span><span>{episode.name}</span></div>
       <div className="studio-offline">LOCAL / STUDIO</div>
     </header>
+    {conflict && <div className="studio-conflict" role="alert"><span>检测到其他标签页已保存更新，已阻止覆盖。</span><button type="button" onClick={reloadLatest}>重新载入最新数据</button></div>}
     <div className="studio-workbody">
       <aside className="studio-episode-nav" aria-label="剧集">
         <p className="eyebrow">EPISODES</p><h2>剧集</h2>
@@ -146,6 +184,7 @@ export default function Studio() {
       <section className="folio-shelf" aria-labelledby="projects-heading">
         <div className="folio-shelf-head"><h2 id="projects-heading">我的项目 <span>{String(data?.series.length ?? 0).padStart(2, '0')}</span></h2><span role="status">{status}</span></div>
         {status === '读取失败' && <p role="alert">项目数据读取失败，刷新前请确认浏览器允许本地存储。</p>}
+        {conflict && <div className="studio-conflict" role="alert"><span>检测到其他标签页已保存更新，已阻止覆盖。</span><button type="button" onClick={reloadLatest}>重新载入最新数据</button></div>}
         {status === '保存失败' && <button onClick={retry}>重试保存</button>}
         {data && data.series.length === 0 && <p className="folio-empty">这里还没有项目。新建一个，从故事的第一镜开始。</p>}
         <div className="folio-grid">{data?.series.map(project => {

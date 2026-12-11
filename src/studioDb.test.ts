@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { expect, test } from 'vitest';
-import { createStudioStore, newSeries, newEpisode } from './studioDb';
+import { createStudioStore, newSeries, newEpisode, StudioConflictError } from './studioDb';
 import { addShot, emptyProject } from './model';
 
 test('copies legacy once, including after saving an intentionally empty studio', async () => {
@@ -48,4 +48,43 @@ test('a failed legacy read is reported and does not initialize the database', as
   await expect(store.load()).rejects.toThrow('读取错误');
   fail = false;
   expect((await store.load()).series[0]?.episodes[0]?.board.shots).toHaveLength(1);
+});
+
+
+test('blocks stale multi-tab overwrite via optimistic revision check', async () => {
+  const dbName = crypto.randomUUID();
+  const tabA = createStudioStore(dbName, async () => null);
+  const tabB = createStudioStore(dbName, async () => null);
+  const snapA = await tabA.load();
+  const snapB = await tabB.load();
+  expect(snapA.revision).toBe(0);
+  expect(snapB.revision).toBe(0);
+
+  const savedA = await tabA.save({ ...snapA, series: [newSeries('标签A')] }, snapA.revision);
+  expect(savedA.revision).toBe(1);
+
+  await expect(
+    tabB.save({ ...snapB, series: [newSeries('标签B')] }, snapB.revision),
+  ).rejects.toThrow(StudioConflictError);
+
+  const latest = await tabB.load();
+  expect(latest.series.map(item => item.name)).toEqual(['标签A']);
+  expect(latest.revision).toBe(1);
+
+  const savedAfterReload = await tabB.save(
+    { ...latest, series: [...latest.series, newSeries('标签B')] },
+    latest.revision,
+  );
+  expect(savedAfterReload.revision).toBe(2);
+});
+
+test('rejects corrupted version-1 legacy snapshot missing shots without initializing studio db', async () => {
+  let corrupted = true;
+  const store = createStudioStore(crypto.randomUUID(), async () => (
+    corrupted ? ({ version: 1, assets: {}, referenceAssetIds: [] } as unknown as ReturnType<typeof emptyProject>) : addShot(emptyProject())
+  ));
+  await expect(store.load()).rejects.toThrow('损坏');
+  corrupted = false;
+  const recovered = await store.load();
+  expect(recovered.series[0]?.episodes[0]?.board.shots).toHaveLength(1);
 });

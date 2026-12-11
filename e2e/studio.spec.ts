@@ -23,7 +23,23 @@ test('保留同地址的旧画布工程并迁移到项目首页', async ({ page 
     request.onsuccess = () => {
       const db = request.result;
       const tx = db.transaction('projects', 'readwrite');
-      tx.objectStore('projects').put({ version: 1, shots: [], assets: {}, referenceAssetIds: [] }, 'active');
+      tx.objectStore('projects').put({
+        version: 1,
+        shots: [{
+          id: 'legacy-shot-1',
+          number: 1,
+          framing: '远景',
+          action: '开门',
+          dialogue: '旧画布第一镜台词。',
+          prompt: '',
+          referenceIds: [],
+          candidateIds: [],
+          selectedId: null,
+          position: { x: 40, y: 40 },
+        }],
+        assets: {},
+        referenceAssetIds: [],
+      }, 'active');
       tx.oncomplete = () => { db.close(); resolve(); };
       tx.onerror = () => { db.close(); reject(tx.error); };
     };
@@ -32,9 +48,45 @@ test('保留同地址的旧画布工程并迁移到项目首页', async ({ page 
   await page.reload();
   const migrated = page.getByRole('link', { name: /已迁移的分镜项目/ });
   await expect(migrated).toHaveCount(1);
+  await expect(migrated).toContainText('1 集 · 0 / 1 镜已选图');
   const projectLink = await migrated.getAttribute('href');
   await page.reload();
   await expect(migrated).toHaveAttribute('href', projectLink!);
+  await migrated.click();
+  await page.getByRole('button', { name: '编辑镜头 1', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: '台词', exact: true })).toHaveValue('旧画布第一镜台词。');
+  const legacyPreserved = await page.evaluate(() => new Promise<string | null>((resolve, reject) => {
+    const request = indexedDB.open('manga-canvas', 1);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('projects', 'readonly');
+      const getReq = tx.objectStore('projects').get('active');
+      getReq.onsuccess = () => { db.close(); resolve(getReq.result?.shots?.[0]?.dialogue ?? null); };
+      getReq.onerror = () => { db.close(); reject(getReq.error); };
+    };
+  }));
+  expect(legacyPreserved).toBe('旧画布第一镜台词。');
+});
+
+test('同源双标签并发编辑阻止静默覆盖并支持重载同步', async ({ context }) => {
+  const tabA = await context.newPage();
+  const tabB = await context.newPage();
+  await tabA.goto('/');
+  await tabB.goto('/');
+  await expect(tabA.getByRole('status')).toHaveText('已保存');
+  await expect(tabB.getByRole('status')).toHaveText('已保存');
+
+  await createStudioProject(tabA, '标签A项目');
+  await expect(tabA.getByRole('status')).toHaveText('已保存');
+
+  await createStudioProject(tabB, '标签B项目');
+  await expect(tabB.getByRole('alert')).toContainText('检测到其他标签页已保存更新');
+  await expect(tabB.getByRole('status')).toHaveText('保存冲突');
+
+  await tabB.getByRole('button', { name: '重新载入最新数据' }).click();
+  await expect(tabB.getByRole('link', { name: /标签A项目/ })).toBeVisible();
+  await expect(tabB.getByRole('link', { name: /标签B项目/ })).toHaveCount(0);
 });
 
 test('项目和剧集隔离，外部声音可试听并跨刷新恢复', async ({ page }, info) => {
