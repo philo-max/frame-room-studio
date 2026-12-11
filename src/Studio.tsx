@@ -125,7 +125,7 @@ export default function Studio() {
           <button className="primary" type="submit" disabled={!episodeName.trim()}>保存剧集</button><button type="button" onClick={() => setAddingEpisode(false)}>取消</button>
         </form> : <button className="studio-add-episode" onClick={() => showEpisodeForm(series)}>＋ 新建剧集</button>}
       </aside>
-      <section className="studio-editor" aria-label="分集制作台"><App key={`${series.id}/${episode.id}`} project={episode.board} onChange={board => updateBoard(series.id, episode.id, board)} status={status} /></section>
+      <section className="studio-editor" aria-label="分集制作台"><App key={`${series.id}/${episode.id}`} episodeKey={`${series.id}_${episode.id}`} episodeTitle={`${series.name} - ${episode.name}`} project={episode.board} onChange={board => updateBoard(series.id, episode.id, board)} status={status} /></section>
     </div>
   </div>;
 

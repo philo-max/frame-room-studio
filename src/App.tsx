@@ -3,6 +3,8 @@ import { Background, ReactFlow } from '@xyflow/react';
 import type { Node, NodeProps, ReactFlowInstance } from '@xyflow/react';
 import { addShot, updateShot } from './model';
 import type { Asset, Shot } from './model';
+import type { PipelineGeneratedAudio } from './desktopApi';
+import PipelinePanel from './PipelinePanel';
 import type { EpisodeBoard } from './studioDb';
 import './episode.css';
 
@@ -216,7 +218,7 @@ function ShotMonitor({ shot, asset }: { shot: Shot; asset?: Asset }) {
   </figure>;
 }
 
-export default function App({ project, onChange, status }: { project: EpisodeBoard; onChange: (project: EpisodeBoard) => void; status: string }) {
+export default function App({ project, onChange, status, episodeKey = 'default', episodeTitle = '当前剧集' }: { project: EpisodeBoard; onChange: (project: EpisodeBoard) => void; status: string; episodeKey?: string; episodeTitle?: string }) {
   const current = useRef(project);
   const pending = useRef(new WeakSet<EpisodeBoard>());
   const publish = useRef(onChange);
@@ -225,6 +227,7 @@ export default function App({ project, onChange, status }: { project: EpisodeBoa
   const [selected, setSelected] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [exporting, setExporting] = useState(false);
+  const [pipelineOpen, setPipelineOpen] = useState(false);
   const [view, setView] = useState<'list' | 'canvas'>('list');
   const [drag, setDrag] = useState<{ id: string; position: Shot['position'] } | null>(null);
   const [voiceState, setVoiceState] = useState<Record<string, VoiceFeedback>>({});
@@ -341,6 +344,21 @@ export default function App({ project, onChange, status }: { project: EpisodeBoa
     setShotAudio(shotId);
   }
 
+  function applyPipelineAudio(items: PipelineGeneratedAudio[]) {
+    if (!items.length) return;
+    const before = current.current;
+    const audioByShot = { ...before.audioByShot };
+    let changed = false;
+    for (const item of items) {
+      if (!before.shots.some(shot => shot.id === item.shotId)) continue;
+      const mime = /\.mp3$/i.test(item.name) ? 'audio/mpeg' : 'audio/wav';
+      const bytes = new Uint8Array(item.bytes);
+      audioByShot[item.shotId] = { name: item.name, blob: new Blob([bytes], { type: mime }) };
+      changed = true;
+    }
+    if (changed) commit({ ...before, audioByShot });
+  }
+
   async function upload(files: File[], shotId?: string) {
     if (!files.length) return;
     setMessage('');
@@ -387,7 +405,7 @@ export default function App({ project, onChange, status }: { project: EpisodeBoa
         <button type="button" aria-pressed={view === 'canvas'} onClick={() => changeView('canvas')}>无限画布</button>
       </div>
       <div className="toolbar"><span className="save" role="status">{status}</span>{status === '保存失败' && <button type="button" onClick={() => publish.current(current.current)}>重试保存</button>}
-        <button type="button" onClick={createShot}>添加镜头</button><button type="button" className="primary" disabled={exporting || !shots.length} onClick={() => void exportProject()}>{exporting ? '正在打包…' : '导出分镜'}</button></div>
+        <button type="button" onClick={createShot}>添加镜头</button><button type="button" disabled={!shots.length} onClick={() => setPipelineOpen(true)}>制片管线</button><button type="button" className="primary" disabled={exporting || !shots.length} onClick={() => void exportProject()}>{exporting ? '正在打包…' : '导出分镜'}</button></div>
     </header>
     <div className="workspace">
       <aside className="panel library" aria-label="参考素材"><p className="eyebrow">01 / ASSETS</p><h2>参考素材</h2><p className="hint">一份素材，可供多个镜头引用。</p>
@@ -422,5 +440,6 @@ export default function App({ project, onChange, status }: { project: EpisodeBoa
       </section>
       <aside className="panel inspector" aria-label="镜头详情"><p className="eyebrow">03 / SHOT NOTES</p>{activeShot ? <Inspector key={activeShot.id} shot={activeShot} project={project} change={patch => patchShot(activeShot.id, patch)} upload={files => void upload(files, activeShot.id)} voice={{ feedback: voiceState[activeShot.id], upload: file => void uploadVoice(activeShot.id, file), remove: () => clearVoice(activeShot.id) }} /> : <><h2>镜头详情</h2><p className="hint">打开一个镜头，在这里填写内容、选择成图并添加配音。</p></>}</aside>
     </div>
+    {pipelineOpen && <PipelinePanel project={project} episodeKey={episodeKey} episodeTitle={episodeTitle} onApplyAudio={applyPipelineAudio} onClose={() => setPipelineOpen(false)} />}
   </div>;
 }

@@ -1,7 +1,7 @@
 {
   "name": "manga-canvas",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "格间 · 本地单人 AI 漫剧制作台与无限画布",
   "main": "electron/main.cjs",
   "type": "module",
@@ -27,6 +27,24 @@
       "dist/**/*",
       "electron/**/*",
       "!node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "scripts",
+        "to": "pipeline/scripts",
+        "filter": [
+          "**/*.py",
+          "requirements.txt"
+        ]
+      },
+      {
+        "from": "workflows",
+        "to": "pipeline/workflows",
+        "filter": [
+          "**/*.json",
+          "**/*.md"
+        ]
+      }
     ],
     "win": {
       "target": [
