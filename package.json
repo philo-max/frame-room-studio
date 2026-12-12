@@ -1,7 +1,7 @@
 {
   "name": "manga-canvas",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "格间 · 本地单人 AI 漫剧制作台与无限画布",
   "main": "electron/main.cjs",
   "type": "module",

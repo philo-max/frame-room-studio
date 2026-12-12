@@ -11,7 +11,7 @@
 
 ### 1. 直接使用 Windows 桌面版（无需安装 Node.js）
 
-前往本仓库的 **GitHub Releases** 页面下载最新单文件便携版 `FrameRoom-Studio-0.2.0-win-x64-portable.exe`（`v0.2.0`），双击即可运行。
+前往本仓库的 **GitHub Releases** 页面下载最新单文件便携版 `FrameRoom-Studio-0.2.1-win-x64-portable.exe`（`v0.2.1`），双击即可运行。
 - **内置「制片管线」可视化面板（v0.2.0 新增）**：在剧集顶部点击「制片管线」，可实时检测本机 Python / FFmpeg / ComfyUI (`:8188`) / IndexTTS (`:9880`) / Gemini Key 状态，直接在界面内点击 **「一键配音并出片」** 自动完成批量配音、回填单镜试听播放器与 FFmpeg 1080p 成片导出，并实时滚动查看运行日志。
 - 桌面版采用固定本地协议 `app://frame-room/`，项目、图片与配音 Blob 持久保存在 `%APPDATA%\manga-canvas`，移动 `.exe` 或重启不会丢失数据。
 
