@@ -49,9 +49,9 @@ uv pip install -r custom_nodes\ComfyUI-VideoHelperSuite\requirements.txt
 
 | 用途 | 推荐权重（8GB 显存首选） | 放置目录（`F:\AI-Runtime\ComfyUI\models\`） | 预计体积 |
 |---|---|---|---|
-| **图生视频主模型（首选）** | Wan 2.2 TI2V 5B `Q4_K_M.gguf`（或 Wan 2.2 I2V 14B `Q4_K_S.gguf`，14B 需较大系统内存 offload） | `diffusion_models/` | ~3.6 GB (5B) / ~9.5 GB (14B) |
-| **文本编码器** | `umt5_xxl_fp8_e4m3fn_scaled.safetensors` | `text_encoders/` | ~6.7 GB |
-| **视频 VAE** | `wan_2.1_vae.safetensors` | `vae/` | ~254 MB |
+| **图生视频主模型（首选）** | `Wan2.2-TI2V-5B-Q4_K_M.gguf`（8GB 显存最稳，配套 `Wan22ImageToVideoLatent`） | `diffusion_models/` | ~3.43 GB |
+| **文本编码器** | `umt5_xxl_fp8_e4m3fn_scaled.safetensors` | `text_encoders/` | ~6.74 GB |
+| **视频 VAE（5B 专用）** | `wan2.2_vae.safetensors`（48 通道 16x16x4 VAE） | `vae/` | ~1.41 GB |
 | **480P → 1080P 超分** | `RealESRGAN_x2plus.pth` | `upscale_models/` | ~67 MB |
 | **日系漫剧底图（可选）** | `animagineXL_v40.safetensors` 或 `waiNSFWIllustrious` / Flux Dev GGUF Q4 | `checkpoints/` 或 `diffusion_models/` | ~6.5 GB |
 

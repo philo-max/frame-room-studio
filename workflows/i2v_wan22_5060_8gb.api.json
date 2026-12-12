@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "name": "Wan 2.2 Image-to-Video 480P -> 1080P Upscale (RTX 5060 8GB GGUF Q4)",
-    "description": "面向 RTX 5060 8GB 显存的图生视频 API 工作流模板：先以 832x480 (16fps, 4k+1 帧) 生成动态镜头，再经 2x 轻量超分并缩放输出 1080P MP4。使用前需在 ComfyUI 安装 ComfyUI-GGUF 与 ComfyUI-VideoHelperSuite。",
+    "name": "Wan 2.2 TI2V-5B Image-to-Video 480P -> 1080P Upscale (RTX 5060 8GB GGUF Q4)",
+    "description": "面向 RTX 5060 8GB 显存的 Wan 2.2 TI2V-5B 图生视频 API 工作流：使用 Wan22ImageToVideoLatent (48ch) + wan2.2_vae 以 832x480 生成动态镜头，再经 RealESRGAN_x2plus 2x 超分并缩放输出 1080P MP4。",
     "vram_profile": "rtx5060_8gb_lowvram",
     "launch_flags": "--lowvram --preview-method none --reserve-vram 0.8",
     "generation_resolution": [832, 480],
@@ -26,7 +26,14 @@
   "11": {
     "class_type": "UnetLoaderGGUF",
     "inputs": {
-      "unet_name": "wan2.2_i2v_5b_Q4_K_M.gguf"
+      "unet_name": "Wan2.2-TI2V-5B-Q4_K_M.gguf"
+    }
+  },
+  "11b": {
+    "class_type": "ModelSamplingSD3",
+    "inputs": {
+      "shift": 8.0,
+      "model": ["11", 0]
     }
   },
   "12": {
@@ -44,15 +51,13 @@
     }
   },
   "14": {
-    "class_type": "WanImageToVideo",
+    "class_type": "Wan22ImageToVideoLatent",
     "inputs": {
+      "vae": ["21", 0],
       "width": 832,
       "height": 480,
       "length": 49,
       "batch_size": 1,
-      "positive": ["12", 0],
-      "negative": ["13", 0],
-      "vae": ["21", 0],
       "start_image": ["10", 0]
     }
   },
@@ -65,10 +70,10 @@
       "sampler_name": "uni_pc",
       "scheduler": "simple",
       "denoise": 1.0,
-      "model": ["11", 0],
-      "positive": ["14", 0],
-      "negative": ["14", 1],
-      "latent_image": ["14", 2]
+      "model": ["11b", 0],
+      "positive": ["12", 0],
+      "negative": ["13", 0],
+      "latent_image": ["14", 0]
     }
   },
   "16": {
@@ -117,7 +122,7 @@
   "21": {
     "class_type": "VAELoader",
     "inputs": {
-      "vae_name": "wan_2.1_vae.safetensors"
+      "vae_name": "wan2.2_vae.safetensors"
     }
   },
   "22": {
