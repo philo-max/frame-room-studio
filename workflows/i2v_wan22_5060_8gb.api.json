@@ -7,7 +7,7 @@
     "generation_resolution": [832, 480],
     "target_resolution": [1920, 1080],
     "fps": 16,
-    "max_frames_8gb": 65,
+    "max_frames_8gb": 49,
     "node_map": {
       "load_image": "10",
       "positive_prompt": "12",
@@ -97,7 +97,7 @@
       "loop_count": 0,
       "filename_prefix": "{{OUTPUT_PREFIX}}",
       "format": "video/h264-mp4",
-      "crf": 19,
+      "pingpong": false,
       "save_output": true,
       "images": ["19", 0]
     }
